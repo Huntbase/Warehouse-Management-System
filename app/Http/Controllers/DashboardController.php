@@ -12,8 +12,8 @@ class DashboardController extends Controller
         // Total jenis barang
         $totalBarang = Produk::count();
 
-        // Barang masih banyak (contoh stok > 50 unit)
-        $stokBanyak = Produk::where('unit', '>', 50)->count();
+        // Barang masih banyak (stok > 10 unit)
+        $stokBanyak = Produk::where('unit', '>', 10)->count();
 
         // Barang hampir habis (stok antara 1 s/d 10 unit)
         $stokHampirHabis = Produk::whereBetween('unit', [1, 10])->count();

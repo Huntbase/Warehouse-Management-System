@@ -43,7 +43,7 @@ class UserController extends Controller
         // validasi
         $request->validate([
             'user_name' => 'required|unique:m_users,user_name',
-            'role_id' => 'required',
+            'role_id' => 'required|exists:roles,id',
             'password' => 'required|min:6',
         ], [
             'user_name.required' => 'Nama User wajib diisi!',
@@ -73,6 +73,11 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($request->user_id);
+
+        if ($user->user_id === $request->user()->user_id) {
+            return back()->with('error', 'Tidak bisa mengubah role akun sendiri.');
+        }
+
         $user->role_id = $request->role_id;
         $user->save();
 
@@ -81,6 +86,10 @@ class UserController extends Controller
 
     public function destroy($id)
     {
+        if ((int) $id === auth()->user()->user_id) {
+            return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
+        }
+
         // query untuk menghapus data di database
         User::findOrFail($id)->delete();
         return redirect('/Data_users')->with('pesan', 'data berhasil di hapus');

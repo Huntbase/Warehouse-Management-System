@@ -37,10 +37,7 @@ class User extends Authenticatable
 
     public static function roleMap()
     {
-        return [
-            1 => 'Admin',
-            2 => 'Staff',
-            3 => 'Supervisor',
-        ];
+        static $map; // cache per request
+        return $map ??= Role::pluck('role_name', 'id')->all();
     }
 }

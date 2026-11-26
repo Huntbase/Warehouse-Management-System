@@ -13,7 +13,7 @@ class AuditLogController extends Controller
         $logs = AuditLogUser::with('user')
             ->when($request->user, function ($query, $user) {
                 $query->whereHas('user', function ($q) use ($user) {
-                    $q->where('name', 'like', "%{$user}%");
+                    $q->where('user_name', 'like', "%{$user}%");
                 });
             })
             ->when($request->start_date, function ($query, $start) {

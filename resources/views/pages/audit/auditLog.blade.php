@@ -24,10 +24,10 @@ use App\Models\User;
     </div>
   </form>
 
+  @php $roleMap = User::roleMap(); @endphp
   <!-- Audit Log Feed -->
   @foreach($logs as $log)
   @php
-  $roleMap = User::roleMap();
   $actionClass = match($log->action) {
   'created' => 'badge bg-success',
   'updated' => 'badge bg-primary',

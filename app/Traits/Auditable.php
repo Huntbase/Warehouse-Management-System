@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\AuditLogUser;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
 trait Auditable
@@ -22,14 +23,18 @@ trait Auditable
         });
     }
 
+    protected static array $auditHidden = ['password', 'remember_token'];
+
     protected static function log($action, $model)
     {
         if ($action === 'updated') {
-            $changes = $model->getDirty();
-            if (empty($changes)) return;
+            $changes = Arr::except($model->getDirty(), self::$auditHidden);
+            $passwordChanged = $model->isDirty('password');
+            if (empty($changes) && !$passwordChanged) return;
 
-            $before = array_intersect_key($model->getOriginal(), $changes);
+            $before = array_intersect_key(Arr::except($model->getOriginal(), self::$auditHidden), $changes);
             $after  = $changes;
+            if ($passwordChanged) $after['password'] = '[changed]'; // penanda saja, tanpa nilai
 
             $after['user_name'] = $model->user_name ?? null;
 
@@ -38,9 +43,9 @@ trait Auditable
                 'after'  => $after,
             ]);
         } elseif ($action === 'deleted') {
-            $description = json_encode($model->getOriginal());
+            $description = json_encode(Arr::except($model->getOriginal(), self::$auditHidden));
         } else {
-            $description = json_encode($model->getAttributes());
+            $description = json_encode(Arr::except($model->getAttributes(), self::$auditHidden));
         }
 
         AuditLogUser::create([
