@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UserSeeder;
 use Tests\TestCase;
@@ -175,6 +176,20 @@ class AccessAndAuditTest extends TestCase
             ->assertDontSee('Guest')
             ->assertSee('Jenis:</strong> Produk', false)
             ->assertSee('5 → 0');
+    }
+
+    public function test_database_seeder_can_run_twice(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $produk = Produk::count();
+        $roles = Role::count();
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(3, $produk);
+        $this->assertSame(3, $roles);
+        $this->assertSame($produk, Produk::count());
+        $this->assertSame($roles, Role::count());
     }
 
     public function test_seeder_twice_keeps_existing_passwords(): void
