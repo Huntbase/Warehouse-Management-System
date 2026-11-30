@@ -37,13 +37,13 @@ class ProdukControllers extends Controller
         $request->validate([
             'nama_barang' => 'required',
             'category' => 'required',
-            'unit' => 'required|numeric|min:1',
+            'unit' => 'required|integer|min:0',
         ], [
             'nama_barang.required' => 'Nama Barang wajib diisi!',
             'category.required' => 'Categori wajib diisi!',
             'unit.required' => 'Banyaknya unit wajib diisi!',
-            'unit.numeric' => 'Unit harus berupa angka!',
-            'unit.min' => 'Minimal unit adalah 1!',
+            'unit.integer' => 'Unit harus berupa bilangan bulat!',
+            'unit.min' => 'Minimal unit adalah 0!',
         ]);
 
         // untuk menambah data ke tb_produk
@@ -83,13 +83,13 @@ class ProdukControllers extends Controller
         $request->validate([
             'nama_barang' => 'required',
             'category' => 'required',
-            'unit' => 'required|numeric|min:1',
+            'unit' => 'required|integer|min:0',
         ], [
             'nama_barang.required' => 'Nama Barang wajib diisi!',
             'category.required' => 'Categori wajib diisi!',
             'unit.required' => 'Banyaknya unit wajib diisi!',
-            'unit.numeric' => 'Unit harus berupa angka!',
-            'unit.min' => 'Minimal unit adalah 1!',
+            'unit.integer' => 'Unit harus berupa bilangan bulat!',
+            'unit.min' => 'Minimal unit adalah 0!',
         ]);
 
         // Ambil instance model

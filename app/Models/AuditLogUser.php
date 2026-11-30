@@ -13,6 +13,9 @@ class AuditLogUser extends Model
         'user_id',
         'user_name',
         'action',
+        'entity_type',
+        'entity_id',
+        'entity_label',
         'description',
     ];
 

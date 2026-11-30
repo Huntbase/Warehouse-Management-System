@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 
@@ -16,28 +17,22 @@ class UserSeeder  extends Seeder
      */
     public function run(): void
     {
+        $roles = Role::pluck('id', 'role_name');
 
-        $adminRole = Role::where('role_name', 'Admin')->firstOrFail();
-        $supervisorRole = Role::where('role_name', 'Supervisor')->firstOrFail();
-        $staffRole = Role::where('role_name', 'Staff')->firstOrFail();
-        User::whereNull('role_id')->update(['role_id' => $staffRole->id]);
+        // Password hanya di-set saat akun pertama dibuat; seed ulang tidak mengubah akun yang ada.
+        foreach (['Admin', 'Supervisor', 'Staff'] as $name) {
+            $fromEnv = $name === 'Admin' ? config('app.seed_admin_password') : null;
+            $password = $fromEnv ?: Str::random(16);
 
-        User::create([
-            'user_name' => 'Admin',
-            'password' => Hash::make('admin'),
-            'role_id' => $adminRole->id
-        ]);
+            $user = User::firstOrCreate(
+                ['user_name' => $name],
+                ['password' => Hash::make($password), 'role_id' => $roles[$name]]
+            );
 
-        User::create([
-            'user_name' => 'Supervisor',
-            'password' => Hash::make('Supervisor'),
-            'role_id' => $supervisorRole->id
-        ]);
-
-        User::create([
-            'user_name' => 'Staff',
-            'password' => Hash::make('staff'),
-            'role_id' => $staffRole->id
-        ]);
+            // Cetak hanya password acak dari akun yang baru dibuat; password dari env tidak dicetak.
+            if ($user->wasRecentlyCreated && ! $fromEnv) {
+                $this->command?->warn("Password {$name} (hanya ditampilkan sekali): {$password}");
+            }
+        }
     }
 }

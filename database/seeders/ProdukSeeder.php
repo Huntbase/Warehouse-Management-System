@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\db;
+use Illuminate\Support\Facades\DB;
 
 class ProdukSeeder extends Seeder
 {
@@ -13,6 +13,9 @@ class ProdukSeeder extends Seeder
      */
     public function run(): void
     {
+        // produk tidak punya kolom unik untuk insertOrIgnore, jadi seed hanya bila tabel kosong
+        if (DB::table('produk')->exists()) return;
+
         DB::table('produk')->insert([
             [
                 'nama_barang' => 'semen 3 kaki',

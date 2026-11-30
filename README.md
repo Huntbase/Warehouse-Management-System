@@ -1,7 +1,7 @@
 <div id="top">
 <h1 align="center">🏭 Warehouse Management System</h1>
 <p align="center">
-  <em>Sistem manajemen perpindahan stok antar gudang dengan alur persetujuan bertingkat dan penegakan segregation of duties.</em>
+  <em>Sistem manajemen gudang dengan manajemen produk, user, role, dan audit log.</em>
 </p>
 
 <p align="center">
@@ -12,8 +12,8 @@
     <img src="https://img.shields.io/github/last-commit/Huntbase/Warehouse-Management-System?label=Last%20Commit&color=blueviolet&logo=git" alt="Last Commit">
   </a>
   <br />
-  <img src="https://img.shields.io/badge/Laravel-11-FF2D20?logo=laravel&logoColor=white" alt="Laravel">
-  <img src="https://img.shields.io/badge/PHP-8.x-777BB4?logo=php&logoColor=white" alt="PHP">
+  <img src="https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white" alt="Laravel">
+  <img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white" alt="PHP">
   <img src="https://img.shields.io/badge/MySQL-database-4479A1?logo=mysql&logoColor=white" alt="MySQL">
   <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white" alt="Bootstrap">
 </p>
@@ -24,36 +24,26 @@
 
 ---
 
-## Masalah yang Diselesaikan
+## ✨ Fitur Utama
 
-Sistem transfer stok antar gudang secara manual rentan terhadap penyalahgunaan wewenang — misalnya satu pihak yang sama bisa mengajukan sekaligus menyetujui transfer stok tanpa pengawasan. Sistem ini dirancang dengan **segregation of duties**: pihak yang mengajukan transfer tidak dapat menyetujui transfer yang sama, dan setiap transisi status divalidasi melalui *policy layer* terpisah.
+- **Role-Based Access Control (RBAC)** — tiga role (Admin, Supervisor, Staff) dengan hak akses berbeda, ditegakkan lewat middleware role
+- **Manajemen Produk & User** — CRUD produk dan data user
+- **Audit Log** — perubahan data pada model produk dan user (create/update/delete) dicatat ke log audit
+- **Dark/Light Mode** — toggle tema pada UI (CSS kustom di atas Bootstrap 5.3, pilihan disimpan di `localStorage`)
 
 ---
 
-## ✨ Fitur Utama
+## 📌 Status
 
-- **Role-Based Access Control (RBAC)** — tiga tingkat role (Admin, Supervisor, Staff) dengan hak akses berbeda, dikelola melalui tabel pivot `user_warehouse_assignments` untuk mengatur akses staf ke gudang tertentu
-- **Alur Persetujuan Stock Transfer 6-State** — status transfer stok berjalan melalui state machine (draft → menunggu approval → disetujui → dikirim → diterima/ditolak), dikelola melalui `StockTransferApprovalService`
-- **Segregation of Duties** — pengaju dan penyetuju transfer wajib berbeda pihak, ditegakkan lewat `StockTransferPolicy` via `Gate::policy()`
-- **Audit & Keamanan** — proses code audit internal yang menemukan dan memperbaiki sejumlah bug arsitektur dan migrasi, termasuk potensi kebocoran data sensitif (password hash) ke log aplikasi
-- **UI Modern** — dark/light mode dengan Bootstrap 5.3
+Skema tabel Warehouse dan Stock Transfer (`warehouses`, `warehouses_stocks`, `transfers`, `barang_dipindah`, `perpindahan_stock`) sudah ada di migrasi, tetapi logika aplikasinya (controller, alur persetujuan, tampilan) belum dikerjakan.
 
 ---
 
 ## 🔧 Teknologi yang Digunakan
 
-- **Backend:** Laravel 11 (PHP)
+- **Backend:** Laravel 12 (PHP 8.2+)
 - **Database:** MySQL
 - **Frontend:** Bootstrap 5.3
-- **Arsitektur:** Service layer pattern (`StockTransferApprovalService`), Policy-based authorization (`StockTransferPolicy`)
-
----
-
-## Desain Sistem
-
-Proyek ini dirancang dari nol — mulai dari ERD, migrasi database, hingga service layer dan policy — bukan berdasarkan template atau boilerplate. Keputusan arsitektur utama:
-- Pemisahan logic approval ke dedicated service class agar policy segregation of duties konsisten diterapkan di seluruh alur, bukan tersebar di controller
-- Pivot table `user_warehouse_assignments` untuk mendukung staf yang bertugas di lebih dari satu gudang
 
 ---
 
@@ -65,9 +55,16 @@ cd Warehouse-Management-System
 composer install
 cp .env.example .env
 php artisan key:generate
+# buat database MySQL "warehouse", sesuaikan DB_* di .env
 php artisan migrate --seed
 php artisan serve
 ```
+
+Seed membuat user `Admin`, `Supervisor`, dan `Staff`. `SEED_ADMIN_PASSWORD` di `.env` bersifat opsional: bila diisi dipakai sebagai password Admin; bila kosong, password diacak dan ditampilkan sekali saat seeding. Supervisor dan Staff selalu mendapat password acak sendiri, yang ditampilkan sekali. Seed ulang tidak mengubah password akun yang sudah ada.
+
+`.env.example` memakai `APP_DEBUG=false`; untuk pengembangan lokal ubah ke `true`.
+
+Zona waktu aplikasi adalah `Asia/Jakarta` (WIB, `config/app.php`): `created_at`/`updated_at` dan filter tanggal di Audit Log memakai zona waktu ini. Data yang tersimpan sebelum perubahan ini masih tercatat dalam UTC.
 
 ---
 

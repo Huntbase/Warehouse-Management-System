@@ -62,7 +62,9 @@
 </style>
 <h1 class="mb-4">Daftar Produk Kami</h1>
 
+@if(in_array(auth()->user()->role_id, [1,2]))
 <a href="/produk/create" class="btn btn-primary mb-3">Tambah Produk</a>
+@endif
 
 <div class="alert alert-primary mb-3">
   <b>Nama Toko:</b> {{ $data_toko['nama_toko'] }}<br>
@@ -122,10 +124,9 @@
           <td>{{ $item->created_at->format('d M Y') }}</td>
           <td class="text-center">
             <div class="d-flex justify-content-center gap-2">
-              <a href="/produk/{{ $item->barang_id }}/edit"
-                class="btn btn-warning btn-sm btn-custom">Edit</a>
               @auth
               @if(in_array(auth()->user()->role_id, [1,2]))
+              <a href="/produk/{{ $item->barang_id }}/edit" class="btn btn-warning btn-sm btn-custom">Edit</a>
               <button type="button"
                 class="btn btn-sm btn-custom2"
                 data-bs-toggle="modal"

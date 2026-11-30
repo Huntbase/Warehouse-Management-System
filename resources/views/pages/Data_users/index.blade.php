@@ -5,6 +5,10 @@
 
 <a href="{{ route('Data_users.create') }}" class="btn btn-primary mb-3">Tambah User</a>
 
+@if (session('error'))
+<div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+@endif
+
 @if (session('pesan'))
 <div class="alert alert-success alert-dismissible fade show" role="alert">
     {{ session('pesan') }}
@@ -55,7 +59,6 @@
                     <td>{{ $user->created_at->format('d M Y') }}</td>
                     <td class="text-center">
                         <div class="d-flex justify-content-center gap-2">
-                            <a href="{{ route('Data_users.edit', $user->user_id) }}" class="btn btn-warning btn-sm">Edit</a>
                             <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#gantiRole{{ $user->user_id }}">
                                 Ganti Role
                             </button>
