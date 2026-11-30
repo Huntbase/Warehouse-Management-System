@@ -6,6 +6,7 @@ use App\Models\Produk;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Database\Seeders\DatabaseSeeder;
@@ -176,6 +177,18 @@ class AccessAndAuditTest extends TestCase
             ->assertDontSee('Guest')
             ->assertSee('Jenis:</strong> Produk', false)
             ->assertSee('5 → 0');
+    }
+
+    public function test_login_works_and_auth_id_is_numeric_user_id(): void
+    {
+        $user = $this->user('Staff');
+
+        $this->post('/login', ['user_name' => $user->user_name, 'password' => 'secret-pass-123'])
+            ->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertIsInt(Auth::id());
+        $this->assertSame($user->user_id, Auth::id());
     }
 
     public function test_database_seeder_can_run_twice(): void
