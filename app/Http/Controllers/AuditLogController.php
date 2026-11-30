@@ -10,11 +10,9 @@ class AuditLogController extends Controller
 {
     public function index(Request $request)
     {
-        $logs = AuditLogUser::with('user')
+        $logs = AuditLogUser::query()
             ->when($request->user, function ($query, $user) {
-                $query->whereHas('user', function ($q) use ($user) {
-                    $q->where('user_name', 'like', "%{$user}%");
-                });
+                $query->where('user_name', 'like', "%{$user}%");
             })
             ->when($request->start_date, function ($query, $start) {
                 $query->whereDate('created_at', '>=', $start);

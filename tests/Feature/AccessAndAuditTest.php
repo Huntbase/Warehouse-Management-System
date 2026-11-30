@@ -145,6 +145,38 @@ class AccessAndAuditTest extends TestCase
         $this->assertSame($supervisorId, $staff->fresh()->role_id);
     }
 
+    public function test_produk_update_audit_records_before_after_and_entity(): void
+    {
+        $this->actingAs($this->user('Admin'));
+        $produk = Produk::create($this->produkPayload(['unit' => 5]));
+
+        $this->put("/produk/{$produk->barang_id}", $this->produkPayload(['unit' => 0]))
+            ->assertSessionHasNoErrors();
+
+        $row = DB::table('audit_log_user')->where('action', 'updated')->sole();
+        $desc = json_decode($row->description, true);
+        $this->assertSame(5, $desc['before']['unit']);
+        $this->assertSame(0, $desc['after']['unit']);
+        $this->assertSame('Produk', $row->entity_type);
+    }
+
+    public function test_audit_log_keeps_name_of_deleted_actor(): void
+    {
+        $admin = $this->user('Admin');
+        $supervisor = $this->user('Supervisor');
+        $this->actingAs($supervisor)->post('/produk', $this->produkPayload(['unit' => 5]));
+        $id = Produk::value('barang_id');
+        $this->actingAs($supervisor)->put("/produk/{$id}", $this->produkPayload(['unit' => 0]));
+        $this->actingAs($admin)->delete("/Data_users/{$supervisor->user_id}");
+
+        $this->actingAs($admin)->get('/auditLog?user=' . $supervisor->user_name)
+            ->assertOk()
+            ->assertSee($supervisor->user_name)
+            ->assertDontSee('Guest')
+            ->assertSee('Jenis:</strong> Produk', false)
+            ->assertSee('5 → 0');
+    }
+
     public function test_seeder_twice_keeps_existing_passwords(): void
     {
         $this->seed(RoleSeeder::class);

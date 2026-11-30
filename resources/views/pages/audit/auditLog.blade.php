@@ -43,11 +43,22 @@ use App\Models\User;
   $desc = json_decode($log->description, true);
 
   // Nama & avatar yang melakukan aksi (Admin yang login)
-  $actorName = $log->user?->user_name ?? 'Guest';
-  $actorAvatar = $log->user?->avatar ?? 'https://ui-avatars.com/api/?name='.urlencode($actorName);
+  // Pakai nama yang tersimpan di log agar tetap terbaca setelah user dihapus
+  $actorName = $log->user_name ?? 'Guest';
+  $actorAvatar = 'https://ui-avatars.com/api/?name='.urlencode($actorName);
 
-  // Nama user yang diubah
+  // Log lama (sebelum kolom entity_type) dianggap User bila menyimpan user_name
+  $entity = $log->entity_type ?? (isset($desc['after']['user_name']) ? 'User' : null);
   $targetName = $desc['after']['user_name'] ?? 'N/A';
+
+  $fmt = function ($key, $value) use ($roleMap) {
+    if ($value === null || $value === '') return '—';
+    if ($key === 'role_id') return $roleMap[$value] ?? $value;
+    if (in_array($key, ['created_at', 'updated_at'])) {
+      return \Carbon\Carbon::parse($value)->setTimezone(config('app.timezone'))->format('d-m-Y H:i:s');
+    }
+    return $value;
+  };
   @endphp
 
   <div class="card mb-2 shadow-sm">
@@ -69,23 +80,26 @@ use App\Models\User;
 
     <div class="collapse mb-3" id="desc-{{ $log->audit_log_user_id }}">
       <ul class="mb-2 mt-2 ms-4">
+        @if($entity)
+        <li><strong>Jenis:</strong> {{ $entity }}</li>
+        @endif
         @if(is_array($desc) && isset($desc['before']) && isset($desc['after']))
+        @if($entity === 'User')
         <li><strong>User yang diubah:</strong> {{ $targetName }}</li>
+        @endif
 
-        @if(isset($desc['before']['role_id']) && isset($desc['after']['role_id']))
+        @foreach($desc['after'] as $key => $new)
+        {{-- user_name di 'after' hanya penanda target, kecuali memang ikut berubah --}}
+        @continue($key === 'user_name' && !array_key_exists('user_name', $desc['before']))
         <li>
-          <strong>Role:</strong>
-          {{ $roleMap[$desc['before']['role_id']] ?? $desc['before']['role_id'] }}
-          →
-          {{ $roleMap[$desc['after']['role_id']] ?? $desc['after']['role_id'] }}
+          <strong>{{ ucfirst(str_replace('_', ' ', $key)) }}:</strong>
+          @if($key === 'password')
+          [changed]
+          @else
+          {{ $fmt($key, $desc['before'][$key] ?? null) }} → {{ $fmt($key, $new) }}
+          @endif
         </li>
-        @endif
-
-        @if(isset($desc['after']['updated_at']))
-        <li><strong>Updated At:</strong>
-          {{ \Carbon\Carbon::parse($desc['after']['updated_at'])->format('d-m-Y H:i:s') }}
-        </li>
-        @endif
+        @endforeach
         @else
         @foreach((array) $desc as $key => $value)
         @if($key === 'password')

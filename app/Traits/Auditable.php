@@ -52,6 +52,7 @@ trait Auditable
             'user_id'    => Auth::user()?->user_id,
             'user_name'  => Auth::user()?->user_name,
             'action'     => $action,
+            'entity_type' => class_basename($model),
             'description' => $description,
         ]);
     }
