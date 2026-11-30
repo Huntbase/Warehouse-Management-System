@@ -53,6 +53,13 @@ trait Auditable
             'user_name'  => Auth::user()?->user_name,
             'action'     => $action,
             'entity_type' => class_basename($model),
+            'entity_id'   => $model->getKey(),
+            // disimpan sebagai teks agar tetap terbaca setelah target dihapus
+            'entity_label' => match (class_basename($model)) {
+                'Produk' => $model->nama_barang,
+                'User'   => $model->user_name,
+                default  => null,
+            },
             'description' => $description,
         ]);
     }

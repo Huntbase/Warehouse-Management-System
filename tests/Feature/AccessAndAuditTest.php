@@ -160,6 +160,28 @@ class AccessAndAuditTest extends TestCase
         $this->assertSame(5, $desc['before']['unit']);
         $this->assertSame(0, $desc['after']['unit']);
         $this->assertSame('Produk', $row->entity_type);
+        $this->assertEquals($produk->barang_id, $row->entity_id);
+        $this->assertSame('Semen', $row->entity_label);
+    }
+
+    public function test_audit_log_shows_name_of_deleted_produk(): void
+    {
+        $admin = $this->user('Admin');
+        $this->actingAs($admin);
+        $id = Produk::create($this->produkPayload(['nama_barang' => 'Semen Gresik']))->barang_id;
+        $this->delete("/produk/{$id}")->assertRedirect('/produk');
+        $this->assertDatabaseMissing('produk', ['barang_id' => $id]);
+
+        // log lama tanpa entity_id/entity_label harus tetap tampil, sebagai "—"
+        DB::table('audit_log_user')->insert([
+            'user_name' => 'lama', 'action' => 'deleted', 'description' => '{}',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->get('/auditLog')
+            ->assertOk()
+            ->assertSeeText("Produk: Semen Gresik (#{$id})")
+            ->assertSeeText('Target: —');
     }
 
     public function test_audit_log_keeps_name_of_deleted_actor(): void

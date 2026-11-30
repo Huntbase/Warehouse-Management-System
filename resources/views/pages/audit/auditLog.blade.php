@@ -70,6 +70,7 @@ use App\Models\User;
           <span class="{{ $actionClass }}">
             <i class="bi {{ $actionIcon }}"></i> {{ ucfirst($log->action) }}
           </span>
+          <div class="small text-muted">{{ $entity ?? 'Target' }}: {{ $log->entity_label ?? '—' }} {{ $log->entity_id ? "(#{$log->entity_id})" : '' }}</div>
         </div>
       </div>
       <small class="text-muted">{{ $log->created_at->diffForHumans() }}</small>
