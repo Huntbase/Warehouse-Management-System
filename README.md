@@ -64,6 +64,8 @@ Seed membuat user `Admin`, `Supervisor`, dan `Staff`. `SEED_ADMIN_PASSWORD` di `
 
 `.env.example` memakai `APP_DEBUG=false`; untuk pengembangan lokal ubah ke `true`.
 
+Zona waktu aplikasi adalah `Asia/Jakarta` (WIB, `config/app.php`): `created_at`/`updated_at` dan filter tanggal di Audit Log memakai zona waktu ini. Data yang tersimpan sebelum perubahan ini masih tercatat dalam UTC.
+
 ---
 
 <p align="center"><em>Dibuat oleh Benediktus Mikael Auwdinata</em></p>
