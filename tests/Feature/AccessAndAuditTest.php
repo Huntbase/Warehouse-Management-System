@@ -63,6 +63,17 @@ class AccessAndAuditTest extends TestCase
             ->assertSee('action="https://localhost/login"', false);
     }
 
+    public function test_spoofed_forwarded_for_cannot_bypass_login_throttle(): void
+    {
+        $statuses = [];
+        for ($i = 1; $i <= 6; $i++) {
+            $statuses[] = $this->withHeader('X-Forwarded-For', "10.0.0.$i")
+                ->post('/login', ['user_name' => 'x', 'password' => 'salah'])->status();
+        }
+
+        $this->assertSame(429, end($statuses));
+    }
+
     public function test_sidebar_search_filters_produk(): void
     {
         Produk::create(['nama_barang' => 'Kardus', 'category' => 'A', 'unit' => 1]);
