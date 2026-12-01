@@ -1,80 +1,23 @@
 @extends('layout.master')
 
+@section('title', 'Tambah Produk')
+
 @section('konten')
-<style>
-    .form-control,
-    .form-select {
-        background-color: var(--sidebar-color);
-        color: var(--text-color);
-        border: 1px solid var(--toggle-color);
-        transition: var(--trans-03);
-        font-family: 'Poppins', sans-serif;
-    }
-
-    .form-control:focus,
-    .form-select:focus {
-        background-color: var(--primary-color-light);
-        color: var(--text-color);
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 0.2rem rgba(105, 92, 254, 0.25);
-    }
-
-    .card .card-header {
-        font-family: 600;
-    }
-
-    .btn {
-        font-family: 'Poppins', sans-serif;
-        font-weight: 500;
-        border-radius: 8px;
-        padding: 8px 16px;
-        transition: var(--trans-03);
-    }
-</style>
-<div class="card">
-    <div class="card-header fw-semibold">Tambah produk</div>
-    <div class="card-body">
-        <form action="/produk" method="POST">
-            @csrf
-            <div class="row">
-                <div class="row-sm-6">
-                    <div class="mb-3">
-                        <label class="form-label">Nama Barang</label>
-                        <input type="text" name="nama_barang" class="form-control" value="{{old('nama_barang')}}">
-                        @error('nama_barang')
-                        <div id="emailHelp" class="form-text text-danger">{{$message}}</div>
-                        @enderror
-                    </div>
-                </div>
-                <div class="row-sm-6">
-                    <div class="mb-3">
-                        <label class="form-label">Category</label>
-                        <select name="category" class="form-control">
-                            <option value="">-- Pilih Category --</option>
-                            <option value="Makanan" {{ old('category') == 'Makanan' ? 'selected' : '' }}>Makanan</option>
-                            <option value="Minuman" {{ old('category') == 'Minuman' ? 'selected' : '' }}>Minuman</option>
-                            <option value="Elektronik" {{ old('category') == 'Elektronik' ? 'selected' : '' }}>Elektronik</option>
-                            <option value="Alat Rumah Tangga" {{ old('category') == 'Alat Rumah Tangga' ? 'selected' : '' }}>Alat Rumah Tangga</option>
-                        </select>
-                        @error('category')
-                        <div id="emailHelp" class="form-text text-danger">{{ $message }}</div>
-                        @enderror
-                    </div>
-                </div>
-                <div class="row-sm-6">
-                    <div class="mb-3">
-                        <label class="form-label">Unit</label>
-                        <input type="number" name="unit" class="form-control" value="{{old('unit')}}">
-                        @error('unit')
-                        <div id="emailHelp" class="form-text text-danger">{{$message}}</div>
-                        @enderror
-                    </div>
-                </div>
-                <div class="col-sm-12 mt-3">
-                    <button type="submit" class="btn btn-primary">Tambah Data</button>
-                </div>
-            </div>
-        </form>
+<div class="page-header">
+    <div>
+        <h1>Tambah Produk</h1>
+        <p>Catat barang baru ke daftar gudang.</p>
     </div>
+</div>
+
+<div class="card" style="max-width: 760px">
+    <form action="{{ route('produk.store') }}" method="POST" class="card-body p-4">
+        @csrf
+        @include('pages.produk._form', ['produk' => null])
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Simpan Produk</button>
+            <a href="{{ route('produk.index') }}" class="btn btn-light">Batal</a>
+        </div>
+    </form>
 </div>
 @endsection

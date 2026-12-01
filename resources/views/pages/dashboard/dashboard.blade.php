@@ -1,75 +1,41 @@
 @extends('layout.master')
 
+@section('title', 'Dashboard')
+
 @section('konten')
-<h1 class="mb-4">Dashboard</h1>
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Selamat datang, <strong>{{ auth()->user()?->user_name ?? 'Guest' }}</strong> · {{ auth()->user()?->role?->role_name ?? '-' }}</p>
+    </div>
+    <a href="{{ route('produk.index') }}" class="btn btn-light"><i class="bi bi-box-seam" aria-hidden="true"></i>Lihat produk</a>
+</div>
 
 @if (session('error'))
 <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
 @endif
 
-<p>Selamat datang, <strong>{{ auth()->user()?->user_name ?? 'Guest' }}</strong>!</p>
-<p>Role: <strong>{{ auth()->user()?->role?->role_name ?? '-' }}</strong></p>
-
 @php
-$user = auth()->user();
+$stats = [
+    ['label' => 'Total Barang', 'value' => $totalBarang ?? 0, 'hint' => 'Semua jenis barang', 'icon' => 'bi-box-seam', 'class' => 'status-neutral'],
+    ['label' => 'Stok Aman', 'value' => $stokBanyak ?? 0, 'hint' => 'Lebih dari 10 unit', 'icon' => 'bi-check2-circle', 'class' => 'status-ok'],
+    ['label' => 'Hampir Habis', 'value' => $stokHampirHabis ?? 0, 'hint' => '1–10 unit tersisa', 'icon' => 'bi-exclamation-triangle', 'class' => 'status-warn'],
+    ['label' => 'Stok Kosong', 'value' => $stokKosong ?? 0, 'hint' => '0 unit, perlu diisi ulang', 'icon' => 'bi-x-circle', 'class' => 'status-danger'],
+];
 @endphp
 
-<div class="row g-4">
-    <!-- Total Barang -->
-    <div class="col-md-3 d-flex">
-        <div class="card text-white bg-primary shadow-sm flex-fill hover-card">
-            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
-                <i class="bi bi-box-seam" style="font-size: 2.5rem;"></i>
-                <h5 class="card-title mt-2">Total Barang</h5>
-                <h2>{{ $totalBarang ?? 0 }}</h2>
+<div class="row g-3">
+    @foreach ($stats as $s)
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-label">
+                <span class="stat-icon {{ $s['class'] }}" aria-hidden="true"><i class="bi {{ $s['icon'] }}"></i></span>
+                {{ $s['label'] }}
             </div>
+            <div class="stat-value">{{ $s['value'] }}</div>
+            <div class="stat-hint">{{ $s['hint'] }}</div>
         </div>
     </div>
-
-    <!-- Barang Masih Banyak -->
-    <div class="col-md-3 d-flex">
-        <div class="card bg-success shadow-sm flex-fill hover-card">
-            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center text-white">
-                <i class="bi bi-check-circle" style="font-size: 2.5rem;"></i>
-                <h5 class="card-title mt-2">Barang Masih Banyak</h5>
-                <h2>{{ $stokBanyak ?? 0 }}</h2>
-            </div>
-        </div>
-    </div>
-
-    <!-- Barang Hampir Habis -->
-    <div class="col-md-3 d-flex">
-        <div class="card bg-warning shadow-sm flex-fill hover-card">
-            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center text-dark">
-                <i class="bi bi-exclamation-triangle" style="font-size: 2.5rem;"></i>
-                <h5 class="card-title mt-2">Barang Hampir Habis</h5>
-                <h2>{{ $stokHampirHabis ?? 0 }}</h2>
-            </div>
-        </div>
-    </div>
-
-    <!-- Barang Kosong -->
-    <div class="col-md-3 d-flex">
-        <div class="card text-white bg-danger shadow-sm flex-fill hover-card">
-            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
-                <i class="bi bi-x-circle" style="font-size: 2.5rem;"></i>
-                <h5 class="card-title mt-2">Barang Kosong</h5>
-                <h2>{{ $stokKosong ?? 0 }}</h2>
-            </div>
-        </div>
-    </div>
+    @endforeach
 </div>
 @endsection
-
-@push('styles')
-<style>
-    .hover-card {
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .hover-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-    }
-</style>
-@endpush
