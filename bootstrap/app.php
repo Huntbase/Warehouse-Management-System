@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,8 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // hosting (Railway/Render) memakai proxy HTTPS; tanpa ini URL dibuat sebagai http://
-        $middleware->trustProxies(at: '*');
+        // Hosting memakai proxy HTTPS; tanpa ini URL dibuat sebagai http://.
+        // Hanya proto & port yang dipercaya: X-Forwarded-For bisa dipalsukan untuk lolos throttle login.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

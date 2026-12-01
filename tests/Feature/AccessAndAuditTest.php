@@ -63,6 +63,56 @@ class AccessAndAuditTest extends TestCase
             ->assertSee('action="https://localhost/login"', false);
     }
 
+    public function test_spoofed_forwarded_for_cannot_bypass_login_throttle(): void
+    {
+        $statuses = [];
+        for ($i = 1; $i <= 6; $i++) {
+            $statuses[] = $this->withHeader('X-Forwarded-For', "10.0.0.$i")
+                ->post('/login', ['user_name' => 'x', 'password' => 'salah'])->status();
+        }
+
+        $this->assertSame(429, end($statuses));
+    }
+
+    public function test_stock_status_boundaries_match_dashboard(): void
+    {
+        $expected = [0 => 'Kosong', 1 => 'Hampir habis', 10 => 'Hampir habis', 11 => 'Aman'];
+        foreach ($expected as $unit => $label) {
+            $this->blade("@include('partials.stock-status', ['unit' => \$unit])", ['unit' => $unit])
+                ->assertSeeText($label);
+            Produk::create($this->produkPayload(['nama_barang' => "U{$unit}", 'unit' => $unit]));
+        }
+
+        $this->actingAs($this->user('Staff'))->get('/dashboard')->assertOk()
+            ->assertViewHas('stokKosong', 1)
+            ->assertViewHas('stokHampirHabis', 2)
+            ->assertViewHas('stokBanyak', 1);
+    }
+
+    public function test_produk_list_is_paginated(): void
+    {
+        foreach (range(1, 16) as $i) {
+            Produk::create($this->produkPayload(['nama_barang' => sprintf('Barang-%02d', $i)]));
+        }
+        $staff = $this->user('Staff');
+
+        $this->actingAs($staff)->get('/produk')
+            ->assertSee('16 barang')->assertSee('Barang-15')->assertDontSee('Barang-16');
+        $this->actingAs($staff)->get('/produk?page=2')->assertSee('Barang-16');
+    }
+
+    public function test_audit_log_rejects_invalid_dates(): void
+    {
+        $admin = $this->user('Admin');
+
+        $this->actingAs($admin)->from('/produk')->get('/auditLog?start_date=bukan-tanggal')
+            ->assertRedirect('/auditLog')->assertSessionHasErrors('start_date');
+        $this->actingAs($admin)->followingRedirects()->get('/auditLog?start_date=2026-12-02&end_date=2026-12-01')
+            ->assertSee('Tanggal akhir tidak boleh sebelum tanggal awal.');
+        $this->actingAs($admin)->get('/auditLog?start_date=2026-12-01&end_date=2026-12-02')
+            ->assertOk()->assertSessionHasNoErrors();
+    }
+
     public function test_sidebar_search_filters_produk(): void
     {
         Produk::create(['nama_barang' => 'Kardus', 'category' => 'A', 'unit' => 1]);

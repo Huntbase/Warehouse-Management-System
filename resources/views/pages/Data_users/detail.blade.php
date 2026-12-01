@@ -1,61 +1,29 @@
 @extends('layout.master')
 
+@section('title', $user->user_name)
+
 @section('konten')
-<style>
-    .card {
-        background-color: var(--sidebar-color);
-        color: var(--text-color);
-        transition: var(--trans-03);
-    }
+<div class="page-header">
+    <div>
+        <a href="{{ route('Data_users.index') }}" class="small text-body-secondary text-decoration-none"><i class="bi bi-arrow-left" aria-hidden="true"></i> User &amp; Role</a>
+        <h1 class="mt-1 d-flex align-items-center gap-2">
+            <span class="avatar" aria-hidden="true">{{ mb_substr($user->user_name, 0, 1) }}</span>{{ $user->user_name }}
+        </h1>
+    </div>
+</div>
 
-    .card .card-title {
-        color: var(--text-color);
-    }
+<div class="card" style="max-width: 760px">
+    <div class="card-body p-4">
+        <dl class="detail-list">
+            <dt>Role</dt>
+            <dd>{{ $user->role?->role_name ?? 'Belum ada role' }}</dd>
 
-    .badge {
-        font-family: 'Poppins', sans-serif;
-    }
+            <dt>Dibuat</dt>
+            <dd>{{ $user->created_at->format('d M Y, H:i') }}</dd>
 
-    .btn {
-        font-family: 'Poppins', sans-serif;
-        border-radius: 8px;
-        transition: var(--trans-03);
-    }
-</style>
-
-<h1 class="mb-4">Detail User</h1>
-
-<div class="card mb-4 shadow-sm">
-    <div class="row g-0">
-        <div class="col-md-12">
-            <div class="card-body">
-                <!-- Username -->
-                <h3 class="card-title">{{ $user->user_name }}</h3>
-
-                <!-- Role -->
-                <p class="card-text">
-                    <strong>Role:</strong>
-                    <span class="badge bg-info text-dark">
-                        {{ $user->role?->role_name ?? 'Belum ada role' }}
-                    </span>
-                </p>
-
-                <!-- Tanggal dibuat & diupdate -->
-                <p class="card-text">
-                    <i class="bi bi-calendar-plus"></i> Dibuat pada:
-                    {{ $user->created_at->format('d M Y H:i') }}
-                </p>
-                <p class="card-text">
-                    <i class="bi bi-calendar-check"></i> Diupdate pada:
-                    {{ $user->updated_at ? $user->updated_at->format('d M Y H:i') : '-' }}
-                </p>
-
-                <!-- Tombol kembali -->
-                <a href="{{ route('Data_users.index') }}" class="btn btn-primary mt-4">
-                    Kembali ke Halaman User
-                </a>
-            </div>
-        </div>
+            <dt>Terakhir diubah</dt>
+            <dd>{{ $user->updated_at ? $user->updated_at->format('d M Y, H:i') : '-' }}</dd>
+        </dl>
     </div>
 </div>
 @endsection
