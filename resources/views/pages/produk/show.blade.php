@@ -8,7 +8,7 @@
 <div class="page-header">
   <div>
     <h1>Produk</h1>
-    <p>{{ $data_produk->count() }} barang{{ request('keyword') ? ' cocok dengan "'.request('keyword').'"' : ' di gudang' }}</p>
+    <p>{{ $data_produk->total() }} barang{{ request('keyword') ? ' cocok dengan "'.request('keyword').'"' : ' di gudang' }}</p>
   </div>
   @if ($canManage)
   <a href="{{ route('produk.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Tambah Produk</a>
@@ -50,7 +50,7 @@
       <tbody>
         @forelse ($data_produk as $item)
         <tr>
-          <td class="num text-body-secondary d-none d-md-table-cell">{{ $loop->iteration }}</td>
+          <td class="num text-body-secondary d-none d-md-table-cell">{{ $data_produk->firstItem() + $loop->index }}</td>
           <td>
             <a href="{{ route('produk.show', $item->barang_id) }}" class="row-link">{{ $item->nama_barang }}</a>
             <div class="small text-body-secondary d-md-none">{{ $item->category }}</div>
@@ -80,6 +80,10 @@
     </table>
   </div>
 </div>
+
+@if ($data_produk->hasPages())
+<div class="mt-3">{{ $data_produk->links() }}</div>
+@endif
 
 @if ($canManage)
 @foreach ($data_produk as $item)

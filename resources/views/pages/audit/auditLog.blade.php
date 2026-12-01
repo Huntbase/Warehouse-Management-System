@@ -14,6 +14,10 @@ use App\Models\User;
   </div>
 </div>
 
+@if ($errors->any())
+<div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $errors->first() }}</div>
+@endif
+
 <form method="GET" class="card card-body mb-3">
   <div class="row g-3 align-items-end">
     <div class="col-md-4">
@@ -30,7 +34,7 @@ use App\Models\User;
     </div>
     <div class="col-md-2 d-flex gap-2">
       <button type="submit" class="btn btn-primary flex-fill">Filter</button>
-      @if (request()->hasAny(['user', 'start_date', 'end_date']))
+      @if (request()->anyFilled(['user', 'start_date', 'end_date']))
       <a href="{{ route('auditLog.index') }}" class="btn btn-light" aria-label="Reset filter" title="Reset filter"><i class="bi bi-x-lg m-0" aria-hidden="true"></i></a>
       @endif
     </div>

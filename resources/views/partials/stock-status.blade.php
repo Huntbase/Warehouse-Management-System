@@ -1,5 +1,5 @@
-{{-- Ambang sama dengan DashboardController: >10 aman, 1–10 hampir habis, 0 kosong --}}
-@if ($unit > 10)
+{{-- Ambang sama dengan DashboardController, lihat Produk::STOK_MENIPIS --}}
+@if ($unit > \App\Models\Produk::STOK_MENIPIS)
 <span class="status status-ok">Aman</span>
 @elseif ($unit > 0)
 <span class="status status-warn">Hampir habis</span>

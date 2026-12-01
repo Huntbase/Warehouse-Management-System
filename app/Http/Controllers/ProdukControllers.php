@@ -14,7 +14,7 @@ class ProdukControllers extends Controller
 
         $data = Produk::when($search, function ($query, $search) {
             return $query->where('nama_barang', 'like', "%{$search}%");
-        })->get();
+        })->orderBy('barang_id')->paginate(15)->withQueryString();
         return view('pages.produk.show', [
             'data_produk' => $data
         ]);

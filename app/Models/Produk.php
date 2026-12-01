@@ -9,6 +9,9 @@ class Produk extends Model
 {
     use Auditable;
 
+    // Stok 1..STOK_MENIPIS dianggap "hampir habis"; di atasnya "aman"; 0 "kosong".
+    public const STOK_MENIPIS = 10;
+
     // inisialisasi table produk
     protected $table = 'produk';
 

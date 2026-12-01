@@ -16,10 +16,11 @@
 @endif
 
 @php
+$batas = \App\Models\Produk::STOK_MENIPIS;
 $stats = [
     ['label' => 'Total Barang', 'value' => $totalBarang ?? 0, 'hint' => 'Semua jenis barang', 'icon' => 'bi-box-seam', 'class' => 'status-neutral'],
-    ['label' => 'Stok Aman', 'value' => $stokBanyak ?? 0, 'hint' => 'Lebih dari 10 unit', 'icon' => 'bi-check2-circle', 'class' => 'status-ok'],
-    ['label' => 'Hampir Habis', 'value' => $stokHampirHabis ?? 0, 'hint' => '1–10 unit tersisa', 'icon' => 'bi-exclamation-triangle', 'class' => 'status-warn'],
+    ['label' => 'Stok Aman', 'value' => $stokBanyak ?? 0, 'hint' => "Lebih dari {$batas} unit", 'icon' => 'bi-check2-circle', 'class' => 'status-ok'],
+    ['label' => 'Hampir Habis', 'value' => $stokHampirHabis ?? 0, 'hint' => "1–{$batas} unit tersisa", 'icon' => 'bi-exclamation-triangle', 'class' => 'status-warn'],
     ['label' => 'Stok Kosong', 'value' => $stokKosong ?? 0, 'hint' => '0 unit, perlu diisi ulang', 'icon' => 'bi-x-circle', 'class' => 'status-danger'],
 ];
 @endphp

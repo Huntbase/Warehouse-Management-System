@@ -353,6 +353,8 @@ body {
 .btn:focus-visible,
 .form-control:focus,
 .form-select:focus {
+  /* fallback untuk browser tanpa color-mix() */
+  box-shadow: 0 0 0 3px rgba(100, 116, 139, .35);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--wms-primary) 25%, transparent);
   border-color: var(--wms-primary);
 }

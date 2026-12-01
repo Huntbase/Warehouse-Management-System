@@ -23,6 +23,6 @@
             class="form-control @error('unit') is-invalid @enderror" value="{{ old('unit', $produk?->unit) }}"
             aria-describedby="unitHelp" required>
         @error('unit')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        <div id="unitHelp" class="form-text">Bilangan bulat, minimal 0. Stok 1–10 ditandai "Hampir habis".</div>
+        <div id="unitHelp" class="form-text">Bilangan bulat, minimal 0. Stok 1–{{ \App\Models\Produk::STOK_MENIPIS }} ditandai "Hampir habis".</div>
     </div>
 </div>
