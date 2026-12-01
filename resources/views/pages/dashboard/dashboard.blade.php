@@ -3,6 +3,10 @@
 @section('konten')
 <h1 class="mb-4">Dashboard</h1>
 
+@if (session('error'))
+<div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+@endif
+
 <p>Selamat datang, <strong>{{ auth()->user()?->user_name ?? 'Guest' }}</strong>!</p>
 <p>Role: <strong>{{ auth()->user()?->role?->role_name ?? '-' }}</strong></p>
 

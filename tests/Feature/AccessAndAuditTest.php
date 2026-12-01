@@ -51,6 +51,27 @@ class AccessAndAuditTest extends TestCase
         $this->actingAs($this->user('Staff'))->get('/auditLog')->assertRedirect('/dashboard');
     }
 
+    public function test_denied_staff_sees_message_on_dashboard(): void
+    {
+        $this->actingAs($this->user('Staff'))->followingRedirects()->get('/auditLog')
+            ->assertSee('Anda tidak memiliki akses ke halaman ini');
+    }
+
+    public function test_urls_use_https_behind_proxy(): void
+    {
+        $this->get('/login', ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443'])
+            ->assertSee('action="https://localhost/login"', false);
+    }
+
+    public function test_sidebar_search_filters_produk(): void
+    {
+        Produk::create(['nama_barang' => 'Kardus', 'category' => 'A', 'unit' => 1]);
+        Produk::create(['nama_barang' => 'Palet', 'category' => 'A', 'unit' => 1]);
+
+        $this->actingAs($this->user('Staff'))->get('/produk?keyword=Kard')
+            ->assertSee('name="keyword"', false)->assertSee('Kardus')->assertDontSee('Palet');
+    }
+
     public function test_audit_log_never_stores_password_hash(): void
     {
         $user = $this->user('Admin');

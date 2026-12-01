@@ -271,7 +271,9 @@
     <div class="menu">
       <li class="search-box">
         <i class="bx bx-search icon"></i>
-        <input type="search" placeholder="Search...">
+        <form action="{{ route('produk.index') }}" method="GET" role="search" class="w-100 h-100">
+          <input type="search" name="keyword" placeholder="Cari produk..." aria-label="Cari produk" value="{{ request()->routeIs('produk.index') ? request('keyword') : '' }}">
+        </form>
       </li>
       <ul class="menu-links">
         <li class="nav-link">
@@ -353,6 +355,12 @@
   // === Sidebar Toggle ===
   toggle.addEventListener("click", () => {
     sidebar.classList.toggle("close");
+  });
+
+  // === Klik search saat sidebar tertutup: buka sidebar lalu fokus ke input ===
+  searchBtn.addEventListener("click", () => {
+    sidebar.classList.remove("close");
+    searchBtn.querySelector("input").focus();
   });
 
   // === Dark Mode Toggle ===

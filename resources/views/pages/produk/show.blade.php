@@ -66,12 +66,6 @@
 <a href="/produk/create" class="btn btn-primary mb-3">Tambah Produk</a>
 @endif
 
-<div class="alert alert-primary mb-3">
-  <b>Nama Toko:</b> {{ $data_toko['nama_toko'] }}<br>
-  <b>Alamat:</b> {{ $data_toko['alamat'] }}<br>
-  <b>Tipe Toko:</b> {{ $data_toko['type'] }}
-</div>
-
 @if (session('pesan'))
 <div class="alert alert-success alert-dismissible fade show" role="alert">
   {{ session('pesan') }}
